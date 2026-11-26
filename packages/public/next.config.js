@@ -1,5 +1,8 @@
-/** @type {import('next').NextConfig} */
+/** @typedef {import('next').NextConfig} NextConfig */
 
+/**
+ * @type NextConfig
+ */
 const nextConfig = {
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
   reactStrictMode: true,
@@ -22,6 +25,10 @@ const { PHASE_PRODUCTION_BUILD } = require('next/constants');
 
 const { globSync: glob } = require('glob');
 
+/**
+ * @param {string} phase
+ * @returns {NextConfig}
+ */
 module.exports = async (phase) => {
   if (phase === PHASE_PRODUCTION_BUILD) {
     return {
@@ -30,6 +37,9 @@ module.exports = async (phase) => {
       env: {
         // Every time we build the app invalidate the request for Discogs API
         NEXT_BUILD_TIMESTAMP: new Date().toISOString(),
+      },
+      compiler: {
+        reactRemoveProperties,
       },
       webpack: (config, options) => {
         if (!options.isServer) {
