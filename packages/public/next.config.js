@@ -38,9 +38,6 @@ module.exports = async (phase) => {
         // Every time we build the app invalidate the request for Discogs API
         NEXT_BUILD_TIMESTAMP: new Date().toISOString(),
       },
-      compiler: {
-        reactRemoveProperties,
-      },
       webpack: (config, options) => {
         if (!options.isServer) {
           const { GenerateSW } = require('workbox-webpack-plugin');
