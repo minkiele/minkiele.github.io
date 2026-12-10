@@ -1,84 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { v4 as uuid } from 'uuid';
-import {
-  AnagrammatorWorkerRequest,
-  AnagrammatorWorkerResponse,
-} from './Anagrammator.models';
+import { range } from 'ramda';
+import { useEffect, useState } from 'react';
 
-interface AnagrammatorWorkerState {
-  id: string | undefined;
-  input: string | undefined;
-  idle: boolean;
-  anagramms: Array<string>;
-}
+export const PAGINATION_SIZE = 1000;
 
-export const useAnagrammatorWorker = () => {
-  const ref = useRef<Worker>();
-  const [{ id, input, idle, anagramms }, setWorkerState] =
-    useState<AnagrammatorWorkerState>({
-      id: undefined,
-      input: undefined,
-      idle: true,
-      anagramms: [],
-    });
+export const usePagination = (items: number, size: number) => {
+  const [page, setPage] = useState(1);
+  const total = Math.ceil(items / size);
+  const offset = (page - 1) * size;
   useEffect(() => {
-    let worker = ref.current;
-    if (worker == null) {
-      worker = new Worker(new URL('./worker.ts', import.meta.url));
-      ref.current = worker;
-    }
-    const anagrammatorWorkerListener = (
-      evt: MessageEvent<AnagrammatorWorkerResponse>
-    ) => {
-      if (evt.data.type === 'anagrammatorWorkerResponse') {
-        setWorkerState((current) => {
-          if (current.id === evt.data.id && !current.idle) {
-            return { ...current, id: undefined, idle: true, anagramms: evt.data.anagramms };
-          }
-          return current;
-        });
-      }
-    };
-    worker.addEventListener('message', anagrammatorWorkerListener);
-    return () => {
-      if (worker != null) {
-        worker.removeEventListener('message', anagrammatorWorkerListener);
-        worker.terminate();
-        ref.current = undefined;
-      }
-    };
-  }, []);
-  const anagramm = useCallback((input: string) => {
-    setWorkerState((current) => {
-      if (current.idle) {
-        return { id: uuid(), input, idle: true, anagramms: [] };
-      }
-      return current;
-    });
-  }, []);
+    setPage(1);
+  }, [items, size]);
+  return { page, setPage, total, offset };
+};
 
-  useEffect(() => {
-    if (idle && id != null && input != null) {
-      const payload: AnagrammatorWorkerRequest = {
-        id,
-        type: 'anagrammatorWorkerRequest',
-        input,
-      };
-      setWorkerState((current) => ({
-        ...current,
-        idle: false,
-      }));
-      ref.current?.postMessage(payload);
-    }
-  }, [id, idle, input]);
+export const getPagesRange = (visible: number, pages: number, page = 1) => {
+  const min = Math.max(1, page - Math.floor(visible / 2));
+  const max = Math.min(pages, min + visible);
+  return range(min, max + 1);
+};
 
-  return useMemo(
-    () => ({
-      anagramm,
-      input,
-      anagramms,
-      idle,
-    }),
-    [anagramm, input, anagramms, idle]
-  );
+export const normalizeInput = (input: string) => {
+  const trimmedInput = input.trim();
+  return trimmedInput.length > 0
+    ? trimmedInput.toUpperCase().replace(/[^A-Z]/, '')
+    : trimmedInput;
 };
