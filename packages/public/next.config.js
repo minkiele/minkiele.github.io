@@ -1,5 +1,7 @@
 /** @typedef {import('next').NextConfig} NextConfig */
 
+const CopyPlugin = require('copy-webpack-plugin');
+
 /**
  * @type NextConfig
  */
@@ -41,9 +43,27 @@ module.exports = async (phase) => {
       webpack: (config, options) => {
         if (!options.isServer) {
           const { GenerateSW } = require('workbox-webpack-plugin');
+          const SW_NEXT_BUILD_TIMESTAMP = new Date().getTime().toString(36);
+          config.plugins.push(
+            new CopyPlugin({
+              patterns: [
+                {
+                  from: `${__dirname}/data/service-worker.js`,
+                  to: `${__dirname}/public/service-worker.js`,
+                  transform: (content) =>
+                    content
+                      .toString()
+                      .replace(
+                        'SW_NEXT_BUILD_TIMESTAMP',
+                        SW_NEXT_BUILD_TIMESTAMP
+                      ),
+                },
+              ],
+            })
+          );
           config.plugins.push(
             new GenerateSW({
-              swDest: `${__dirname}/public/service-worker.js`,
+              swDest: `${__dirname}/public/service-worker-${SW_NEXT_BUILD_TIMESTAMP}.js`,
               exclude: [/\.map$/i, /manifest\.js(on)?$/i],
               additionalManifestEntries: glob('assets/**/*', {
                 cwd: `${__dirname}/public`,
