@@ -15,6 +15,7 @@
     "@next/mdx": "^13.5.6",
     "anagrammator": "*",
     "classnames": "^2.3.2",
+    "copy-webpack-plugin": "^14.0.0",
     "dayjs": "^1.11.6",
     "eslint": "8.32.0",
     "eslint-config-next": "^14.1.2",
@@ -41,6 +42,7 @@
     "unist-util-is": "^5.1.1",
     "unist-util-remove": "^3.1.0",
     "uuid": "^10.0.0",
+    "webpack": "^5.113.0",
     "workbox-webpack-plugin": "^7.4.1",
     "zustand": "^4.5.2"
   },

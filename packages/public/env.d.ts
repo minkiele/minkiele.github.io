@@ -14,5 +14,9 @@ declare module NodeJS {
     readonly NEXT_BUILD_TIMESTAMP?: string;
     // Don't like the share button
     readonly NEXT_SHARE: 'true' | 'false';
+    // Vapid public key for notifications
+    readonly NEXT_PUBLIC_VAPID_PUBKEY: string;
+    // Vapid private key for notifications
+    readonly VAPID_PVTKEY: string;
   }
 }
