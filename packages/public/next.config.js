@@ -64,7 +64,11 @@ module.exports = async (phase) => {
           config.plugins.push(
             new GenerateSW({
               swDest: `${__dirname}/public/service-worker-${SW_NEXT_BUILD_TIMESTAMP}.js`,
-              exclude: [/\.map$/i, /manifest\.js(on)?$/i],
+              exclude: [
+                /\.map$/i,
+                /manifest\.js(on)?$/i,
+                /service-worker\.js$/,
+              ],
               additionalManifestEntries: glob('assets/**/*', {
                 cwd: `${__dirname}/public`,
               }).map((entry) => `/${entry}`),
