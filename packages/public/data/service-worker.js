@@ -1,8 +1,7 @@
 importScripts('/service-worker-SW_NEXT_BUILD_TIMESTAMP.js');
 
 self.addEventListener('push', (evt) => {
-  const data = { title: evt.data, body: 'Notifica di test' };
-  // const data = evt.data ? evt.data.json() : { title: 'Update' };
+  const data = evt.data.json();
   evt.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
