@@ -5,13 +5,13 @@
   "scripts": {
     "dev": "nx run public:dev",
     "build": "nx run public:build",
-    "generate": "nx run generator:generate"
+    "generate": "nx run generator:generate",
+    "send": "nx run send-web-push:send"
   },
   "private": true,
   "devDependencies": {
     "nx": "^24.0.6",
-    "prettier": "^2.6.2",
-    "web-push": "^4.0.0"
+    "prettier": "^2.6.2"
   },
   "workspaces": [
     "packages/*"

@@ -1,0 +1,30 @@
+{
+  "name": "send-web-push",
+  "version": "1.0.0",
+  "description": "Send web push notifications to subscribed clients",
+  "keywords": [
+    "send",
+    "web push",
+    "notifications"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "."
+  },
+  "scripts": {
+    "send": "node ./index.mjs"
+  },
+  "license": "MIT",
+  "author": "Michele Montagner",
+  "type": "module",
+  "main": "index.mjs",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "glob": "^10.3.10",
+    "inquirer": "^9.3.8",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/web-push": "^3.6.4"
+  }
+}

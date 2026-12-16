@@ -16,8 +16,9 @@ function ps2Sub(ps: PushSubscription) {
 }
 
 export default function Push() {
-  const [sub, setSub] = useState<ReturnType<typeof ps2Sub>>();
+  const [sub, setSub] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<string>();
   const params = useSearchParams();
 
   const handleLoadSubscription = async () => {
@@ -37,18 +38,21 @@ export default function Push() {
     }
 
     if (ps) {
-      setSub(ps2Sub(ps));
+      setSub(JSON.stringify(ps2Sub(ps), null, '  '));
     } else {
       setSub(undefined);
     }
+
     setLoading(false);
   };
 
   const handleDownloadSubscription = () => {
-    const data = new Blob([JSON.stringify(sub, null, '  ')], {
-      type: 'application/json',
-    });
-    saveAs(data, 'push-subscription.json');
+    if (sub) {
+      const data = new Blob([sub], {
+        type: 'application/json',
+      });
+      saveAs(data, 'push-subscription.json');
+    }
   };
 
   return (
@@ -58,7 +62,7 @@ export default function Push() {
       )}
       {sub && (
         <>
-          <pre>{JSON.stringify(sub, null, '  ')}</pre>
+          <pre>{sub}</pre>
           <button onClick={handleDownloadSubscription}>Download</button>
         </>
       )}
