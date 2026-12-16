@@ -5,7 +5,7 @@ self.addEventListener('push', (evt) => {
   evt.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/icon-192.png',
+      icon: '/logo192.png',
       tag: data.tag || 'general',
       data: { url: data.url || '/' },
     })
