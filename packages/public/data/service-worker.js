@@ -13,6 +13,7 @@ self.addEventListener('push', (evt) => {
 });
 
 self.addEventListener('notificationclick', (evt) => {
+  evt.notification.close();
   evt.waitUntil(async () => {
     const allClients = await clients.matchAll({
       includeUncontrolled: true,
