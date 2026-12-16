@@ -198,6 +198,12 @@ export const allLazyRouteComponents: Array<LazyRouteComponent> = [
     prefetch: false,
     description: 'Things that would clutter the main menu',
   },
+  {
+    route: '/push',
+    name: 'Push',
+    archived: true,
+    prefetch: false,
+  },
   /* please append other routes before this comment */
 ].sort(sortRoutes);
 
