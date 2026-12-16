@@ -23,7 +23,19 @@ export default function Push() {
   const handleLoadSubscription = async () => {
     setLoading(true);
     const sw = await navigator.serviceWorker.register('/service-worker.js');
+
+    if (Notification.permission === 'default') {
+      await Notification.requestPermission();
+    }
+
     let ps = await sw.pushManager.getSubscription();
+    if (Notification.permission === 'granted' && ps == null) {
+      ps = await sw.pushManager.subscribe({
+        applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBKEY,
+        userVisibleOnly: true,
+      });
+    }
+
     if (ps) {
       setSub(ps2Sub(ps));
     } else {
