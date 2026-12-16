@@ -1,4 +1,6 @@
-importScripts('/service-worker-SW_NEXT_BUILD_TIMESTAMP.js');
+if (PHASE_PRODUCTION_BUILD) {
+  importScripts('/service-worker-SW_NEXT_BUILD_TIMESTAMP.js');
+}
 
 self.addEventListener('push', (evt) => {
   const data = evt.data.json();
@@ -14,16 +16,21 @@ self.addEventListener('push', (evt) => {
 
 self.addEventListener('notificationclick', (evt) => {
   evt.notification.close();
-  evt.waitUntil(async () => {
-    const allClients = await clients.matchAll({
-      includeUncontrolled: true,
-    });
-    let activeClient;
-    if (allClients.length > 0) {
-      activeClient = allClients[0];
-      activeClient.focus();
-    } else {
-      activeClient = await clients.openWindow('/');
-    }
-  });
+  const url = evt.notification.data?.url ?? '/';
+  evt.waitUntil(
+    clients
+      .matchAll({
+        includeUncontrolled: true,
+      })
+      .then((allClients) => {
+        for (const client of allClients) {
+          const clientUrl = new URL(client.url);
+          if (clientUrl.pathname === url) {
+            client.focus();
+            return client;
+          }
+        }
+        return clients.openWindow(url);
+      })
+  );
 });

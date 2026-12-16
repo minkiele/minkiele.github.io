@@ -23,7 +23,10 @@ const withMdx = require('@next/mdx')({
 
 const nextConfigWidthMdx = withMdx(nextConfig);
 
-const { PHASE_PRODUCTION_BUILD } = require('next/constants');
+const {
+  PHASE_PRODUCTION_BUILD,
+  PHASE_DEVELOPMENT_SERVER,
+} = require('next/constants');
 
 const { globSync: glob } = require('glob');
 
@@ -32,7 +35,7 @@ const { globSync: glob } = require('glob');
  * @returns {NextConfig}
  */
 module.exports = async (phase) => {
-  if (phase === PHASE_PRODUCTION_BUILD) {
+  if (phase === PHASE_PRODUCTION_BUILD || phase === PHASE_DEVELOPMENT_SERVER) {
     return {
       ...nextConfigWidthMdx,
       distDir: '../../out',
@@ -56,45 +59,51 @@ module.exports = async (phase) => {
                       .replace(
                         'SW_NEXT_BUILD_TIMESTAMP',
                         SW_NEXT_BUILD_TIMESTAMP
+                      )
+                      .replace(
+                        'PHASE_PRODUCTION_BUILD',
+                        phase === PHASE_PRODUCTION_BUILD
                       ),
                 },
               ],
             })
           );
-          config.plugins.push(
-            new GenerateSW({
-              swDest: `${__dirname}/public/service-worker-${SW_NEXT_BUILD_TIMESTAMP}.js`,
-              exclude: [
-                /\.map$/i,
-                /manifest\.js(on)?$/i,
-                /service-worker\.js$/,
-              ],
-              additionalManifestEntries: glob('assets/**/*', {
-                cwd: `${__dirname}/public`,
-              }).map((entry) => `/${entry}`),
-              runtimeCaching: [
-                {
-                  handler: 'CacheFirst',
-                  urlPattern: /^https:\/\/i\.discogs\.com\/.+\.jpeg$/,
-                  options: {
-                    cacheName: 'discogs-cache',
-                    plugins: [
-                      {
-                        // Unfortunately we can't use CacheableResponsePlugin
-                        // provided out of the box by Workbox because it will break the build
-                        cacheWillUpdate: async ({ response }) =>
-                          response.status === 0 || response.status === 200
-                            ? response
-                            : undefined,
-                      },
-                    ],
+          if (phase === PHASE_PRODUCTION_BUILD) {
+            config.plugins.push(
+              new GenerateSW({
+                swDest: `${__dirname}/public/service-worker-${SW_NEXT_BUILD_TIMESTAMP}.js`,
+                exclude: [
+                  /\.map$/i,
+                  /manifest\.js(on)?$/i,
+                  /service-worker\.js$/,
+                ],
+                additionalManifestEntries: glob('assets/**/*', {
+                  cwd: `${__dirname}/public`,
+                }).map((entry) => `/${entry}`),
+                runtimeCaching: [
+                  {
+                    handler: 'CacheFirst',
+                    urlPattern: /^https:\/\/i\.discogs\.com\/.+\.jpeg$/,
+                    options: {
+                      cacheName: 'discogs-cache',
+                      plugins: [
+                        {
+                          // Unfortunately we can't use CacheableResponsePlugin
+                          // provided out of the box by Workbox because it will break the build
+                          cacheWillUpdate: async ({ response }) =>
+                            response.status === 0 || response.status === 200
+                              ? response
+                              : undefined,
+                        },
+                      ],
+                    },
                   },
-                },
-              ],
-              // Deactivate old SW and re-activate the current version as soon as it gets activated
-              clientsClaim: true,
-            })
-          );
+                ],
+                // Deactivate old SW and re-activate the current version as soon as it gets activated
+                clientsClaim: true,
+              })
+            );
+          }
         }
         if (nextConfigWidthMdx.webpack) {
           return nextConfigWidthMdx.webpack(config, options);
